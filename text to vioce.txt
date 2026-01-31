@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text File to Voice</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 50px; background-color: #f4f4f9; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); display: inline-block; }
+        h2 { color: #333; }
+        input { margin: 20px 0; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #28a745; color: white; border: none; border-radius: 5px; }
+        button:hover { background: #218838; }
+        #status { margin-top: 20px; color: #666; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>?? Text File to Voice</h2>
+    <p>Select a <strong>.txt</strong> file to hear it read aloud:</p>
+    
+    <input type="file" id="fileInput" accept="C:\Users\gurup\OneDrive\Documents\RVS.txt"><br>
+    
+    <button onclick="readTextFile()">Read Aloud</button>
+    <button onclick="stopSpeech()" style="background:#dc3545;">Stop</button>
+
+    <p id="status"></p>
+</div>
+
+<script>
+    const synth = window.speechSynthesis;
+
+    function readTextFile() {
+        const fileInput = document.getElementById('fileInput');
+        const status = document.getElementById('status');
+
+        if (fileInput.files.length === 0) {
+            alert("Please select a text file first!");
+            return;
+        }
+
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+            const text = e.target.result;
+            status.innerText = "Reading: " + file.name;
+
+            // Create the speech object
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Optional: Adjust settings
+            utterance.rate = 1.0; // Speed
+            utterance.pitch = 1.0; // Pitch
+
+            // Stop any current speaking before starting new
+            synth.cancel(); 
+            
+            synth.speak(utterance);
+
+            utterance.onend = () => {
+                status.innerText = "Finished reading.";
+            };
+        };
+
+        reader.readAsText(file);
+    }
+
+    function stopSpeech() {
+        synth.cancel();
+        document.getElementById('status').innerText = "Stopped.";
+    }
+</script>
+
+</body>
+</html>
